@@ -75,7 +75,8 @@ label.ck{display:flex;align-items:center;gap:8px}.ck input{width:22px;min-height
 #err{color:var(--redt);font-size:14px;margin:0}
 @media(max-width:819px){
  html,body{height:auto}main{display:block;height:auto}
- #mapbox{position:sticky;top:0;z-index:10;height:60vh;height:var(--mh,60svh);min-height:356px;background:var(--bg);border-bottom:1px solid var(--line)}
+ header{position:sticky;top:calc(-1*var(--hh,150px));z-index:11;transition:top .22s}.hs header{top:0}.hs #mapbox{top:var(--hh,150px)}
+ #mapbox{position:sticky;top:0;z-index:10;transition:top .22s;height:60vh;height:var(--mh,60svh);min-height:356px;background:var(--bg);border-bottom:1px solid var(--line)}
  #side{border:0;overflow:visible}li{scroll-margin-top:calc(var(--mh,60svh) + 8px)}
  #grip{display:grid!important}
  #days{width:100%}#days button{flex:1;padding:0 6px}h1{margin-bottom:6px}
@@ -512,6 +513,16 @@ function view(){
 function pick(id,from){const s=S.get(id);if(!s)return;sel=from==='list'&&sel===id?null:id;put=null;if(REG[s.region]&&reg!=='all')reg=s.region;draw();if(sel&&has(s)&&from==='list')center(s);if(sel&&s.kind&&s.al&&s.bl&&map)map.fitBounds([[Math.min(s.al[1],s.bl[1]),Math.min(s.al[0],s.bl[0])],[Math.max(s.al[1],s.bl[1]),Math.max(s.al[0],s.bl[0])]],{padding:55,maxZoom:16,duration:900});if(from==='map')$('li-'+id)?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function setDay(d){day=d;sel=null;put=null;reg=regs()[0]||'all';try{localStorage.setItem('kansai-day',d)}catch{}draw();fit();if(scrollY>300)scrollTo(0,0);$('side').scrollTop=0}
 
+/* 모바일: 지역 줄을 아래로 쓸면 버전·날짜가 바로 내려오고, 일정을 아래로 내리면 다시 숨는다 */
+{const R=document.documentElement,H=document.querySelector('header'),mob=matchMedia('(max-width:819px)');let t=null,y0=0;
+const size=()=>R.style.setProperty('--hh',H.offsetHeight+'px'),show=on=>{size();y0=scrollY;R.classList.toggle('hs',on)};
+size();new ResizeObserver(size).observe(H);
+$('regs').addEventListener('touchstart',e=>{t=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,d:0}:null},{passive:true});
+$('regs').addEventListener('touchmove',e=>{if(!t||!mob.matches)return;const dx=e.touches[0].clientX-t.x,dy=e.touches[0].clientY-t.y;
+  if(!t.d){if(Math.hypot(dx,dy)<3)return;t.d=Math.abs(dx)>Math.abs(dy)?'x':dy>0&&scrollY>H.offsetHeight&&!R.classList.contains('hs')?'open':'y'}
+  if(t.d==='open'){if(e.cancelable)e.preventDefault();if(dy>14)show(true)}},{passive:false});
+for(const n of['touchend','touchcancel'])$('regs').addEventListener(n,()=>{t=null});
+addEventListener('scroll',()=>{if(!R.classList.contains('hs'))return;if(scrollY<2||scrollY>y0+24)R.classList.remove('hs');else if(scrollY<y0)y0=scrollY},{passive:true})}
 /* 모바일 지도 높이: 손잡이를 끌거나 두 번 누른다. 화면 높이의 %로 저장 */
 {const g=$('grip'),R=document.documentElement;let mh=60,st=null,last=0;
 const put=v=>{mh=Math.min(88,Math.max(35,356/innerHeight*100,v));R.style.setProperty('--mh',mh+'svh');g.setAttribute('aria-valuenow',Math.round(mh))},keep=()=>{try{localStorage.setItem('kansai-mh',mh.toFixed(1))}catch{}};
