@@ -58,6 +58,7 @@ li.done b{text-decoration:line-through;color:var(--sub)}li.done .num{background:
 .act a{display:inline-flex;align-items:center;min-height:44px;color:var(--redt);font-weight:600;padding-inline:4px}
 .gm{flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}.gm b{font-size:14px;flex-basis:100%;margin-top:4px}#gd{width:min(560px,94vw)}#gd h3{font-size:17px;margin:18px 0 4px}#gd p{margin:4px 0;font-size:15px}#gl2 a,.gb a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-top:6px;color:var(--ink);text-decoration:none;line-height:1.35}#gl2 b{color:var(--redt)}#gl2 small{display:block;color:var(--sub);font-size:14px}.gb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#gd ol.h{padding:0 0 0 22px;list-style:decimal;font-size:15px}#gd ol.h li{border:0;padding:2px 0}
 .act p{flex-basis:100%;margin:4px 0 0;font-size:14px;color:var(--sub)}
+.wk{border:0;padding:5px 14px 5px 142px;font-size:14px;color:var(--sub);background:var(--bg)}.gap{color:var(--warn);font-weight:600}.gap a{color:var(--redt)}.mv{background:light-dark(#eaf1fb,#1c2838)}.mv.on{background:light-dark(#d5e4f8,#263b55)}.md{font-size:12px;font-weight:800;line-height:22px;text-align:center;margin:2px -3px 0;border-radius:5px;background:#1f5fae;color:#fff}.mv .n b{font-size:15px}
 #none{padding:32px 20px}
 #toast{pointer-events:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;background:#231815;color:#fff;padding:10px 18px;border-radius:8px;width:max-content;max-width:90vw}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(460px,94vw);max-height:92vh;padding:20px;overflow:auto}
@@ -68,6 +69,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}.w{grid-column:1/-1}
 input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--sub);border-radius:8px;background:var(--bg);font-size:16px;font-weight:400}
 label.ck{display:flex;align-items:center;gap:8px}.ck input{width:22px;min-height:22px;accent-color:#c8321f}
 .end{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#del{margin-inline-end:auto;color:var(--redt)}
+#dlg.m .fp,#dlg:not(.m) .fm,#dlg.m #res{display:none}
 #err{color:var(--redt);font-size:14px;margin:0}
 @media(max-width:819px){
  html,body{height:auto}main{display:block;height:auto}
@@ -85,7 +87,7 @@ label.ck{display:flex;align-items:center;gap:8px}.ck input{width:22px;min-height
 <div id="off" role="status" hidden><span></span><button id="re">다시 시도</button></div>
 </section>
 <section id="side" aria-label="일정">
-<div id="bar"><button id="add" class="pri">장소 추가</button><button id="undo" disabled>되돌리기</button><button id="goo">구글 지도로 보내기</button><button id="copy">텍스트 복사</button><button id="save">파일로 저장</button><button id="load">불러오기</button><button id="reset">처음 일정으로</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<div id="bar"><button id="add" class="pri">장소 추가</button><button id="addm">이동 추가</button><button id="undo" disabled>되돌리기</button><button id="goo">구글 지도로 보내기</button><button id="copy">텍스트 복사</button><button id="save">파일로 저장</button><button id="load">불러오기</button><button id="reset">처음 일정으로</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 <p id="st" role="status">일정을 불러오는 중입니다.</p>
 <ol id="list"></ol>
 <div id="none" hidden><p>이 날짜에는 일정이 없습니다. 장소를 추가하거나 처음 일정을 불러오세요.</p></div>
@@ -98,9 +100,10 @@ label.ck{display:flex;align-items:center;gap:8px}.ck input{width:22px;min-height
 <label class="w">장소<input id="f-name" maxlength="60" autocomplete="off"></label>
 <label>시작<input id="f-start" type="time"></label><label>끝(없으면 비움)<input id="f-end" type="time"></label>
 <label>날짜<select id="f-day"><option value="29">29일(화)</option><option value="30">30일(수)</option><option value="31">31일(목)</option></select></label>
-<div></div>
-<label class="w">위치 찾기(장소 이름, 구글 지도 주소, 좌표)<span id="find"><input id="f-q" autocomplete="off" placeholder="예: 通天閣 또는 34.6525, 135.5063"><button type="button" id="fq">찾기</button></span></label><div id="res" class="w" role="status"></div>
-<label class="w">구글 지도 검색 이름(비우면 좌표로 열림)<input id="f-gq" maxlength="100" autocomplete="off" placeholder="예: 通天閣"></label>
+<label class="fm">수단<select id="f-mode"><option value="rail">전철</option><option value="bus">버스</option><option value="walk">걷기</option><option value="taxi">택시</option></select></label>
+<label class="fm">출발역·정류장<input id="f-a" maxlength="80" autocomplete="off" placeholder="예: 祇園四条駅"></label><label class="fm">도착역·정류장<input id="f-b" maxlength="80" autocomplete="off" placeholder="예: 伏見稲荷駅"></label>
+<label class="w fp">위치 찾기(장소 이름, 구글 지도 주소, 좌표)<span id="find"><input id="f-q" autocomplete="off" placeholder="예: 通天閣 또는 34.6525, 135.5063"><button type="button" id="fq">찾기</button></span></label><div id="res" class="w" role="status"></div>
+<label class="w fp">구글 지도 검색 이름(비우면 좌표로 열림)<input id="f-gq" maxlength="100" autocomplete="off" placeholder="예: 通天閣"></label>
 <label class="w">할 일 · 메모<textarea id="f-memo" rows="3" maxlength="300"></textarea></label>
 <label class="w ck"><input id="f-about" type="checkbox">대략적인 시각</label>
 <p id="err" class="w" role="alert"></p>
@@ -112,6 +115,7 @@ label.ck{display:flex;align-items:center;gap:8px}.ck input{width:22px;min-height
 <h3>핀을 구글 지도에 저장하기</h3><p>구글 ‘내 지도’에 넣으면 번호가 붙은 핀을 한 지도에서 계속 볼 수 있습니다.</p><div class="gb"><button data-k="29">29일 파일</button><button data-k="30">30일 파일</button><button data-k="31">31일 파일</button></div>
 <ol class="h"><li>PC에서 위 파일 3개를 내려받습니다.</li><li><a href="https://www.google.com/maps/d/" target="_blank" rel="noopener">구글 내 지도</a>를 열고 새 지도를 만듭니다.</li><li>‘레이어 추가’를 누르고 ‘가져오기’에서 날짜별로 파일 하나씩 올립니다.</li><li>휴대폰 구글 지도 앱에서 같은 계정으로 저장된 ‘지도’ 목록을 엽니다.</li></ol>
 <div class="end"><button id="gx">닫기</button></div></dialog>
+<dialog id="up" aria-labelledby="ut"><h2 id="ut">새 일정이 있습니다</h2><p>전철·버스 이동이 들어가고 시각이 실제 열차에 맞게 바뀌었습니다. 이 브라우저에는 전에 고친 일정이 저장되어 있습니다.</p><div class="end"><button id="u1">내 일정 유지</button><button id="u2" class="pri">새 일정으로 바꾸기</button></div></dialog>
 <dialog id="ask" aria-labelledby="qt"><h2 id="qt">처음 일정으로 되돌릴까요?</h2><p>세 날짜에서 고친 내용이 모두 처음 상태로 돌아갑니다. 바로 뒤에 ‘되돌리기’를 누르면 취소할 수 있습니다.</p><div class="end"><button id="qn">취소</button><button id="qy" class="pri">처음 일정으로</button></div></dialog>
 <script>/**
  * MapLibre GL JS
@@ -179,74 +183,88 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const REG={namba:'덴덴타운·도톤보리',higashi:'교토 히가시야마',inari:'후시미이나리',nara:'나라',umeda:'우메다',kobe:'고베',south:'오사카성·신세카이',naka:'나카노시마'};
 const DAY={29:'29일(화)',30:'30일(수)',31:'31일(목)'};
 const min=t=>+t.slice(0,2)*60+ +t.slice(3),hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-const base=[{"about":false,"day":29,"done":false,"end":"18:10","id":"d29-01","lat":null,"lng":null,"memo":"입국 후 공항급행","name":"간사이공항 도착","region":"","start":"16:50","gq":"関西国際空港","pid":""},
-{"about":false,"day":29,"done":false,"end":"19:20","id":"d29-02","lat":null,"lng":null,"memo":"짐 내려놓기","name":"덴가차야 숙소","region":"","start":"18:55"},
-{"about":true,"day":29,"done":false,"end":"","id":"d29-03","lat":34.6637,"lng":135.5018,"memo":"덴가차야에서 약 6분. 입국이 늦으면 짐을 역 보관함에 맡기고 아이마스 숍으로 바로","name":"난바역(난카이)","region":"namba","start":"19:30","gq":"南海難波駅","pid":""},
-{"about":false,"day":29,"done":false,"end":"20:15","id":"d29-04","lat":34.662968,"lng":135.504374,"memo":"Namco 닛폰바시점 1층. 평소 21시까지","name":"아이마스 공식 숍","region":"namba","start":"19:40","gq":"アイドルマスター オフィシャルショップ 大阪日本橋","pid":"ChIJQUm6dwjnAGARkJxMomDeUsc"},
+const base=[{"about":false,"day":29,"done":false,"end":"18:10","id":"d29-01","lat":null,"lng":null,"memo":"입국 심사, 짐 찾기, 파스모 확인","name":"간사이공항 도착","region":"","start":"16:50","gq":"関西国際空港","pid":""},
+{"id":"m29-01","day":29,"start":"18:14","end":"19:01","about":false,"name":"간사이공항역 → 덴가차야역","memo":"난카이 공항급행 난바행, 갈아타지 않음 · 970엔. 다음 급행 18:44(19:30 도착)","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"関西空港駅","b":"天下茶屋駅","al":[34.4358892,135.243459],"bl":[34.6371933,135.4967073]},
+{"about":false,"day":29,"done":false,"end":"19:20","id":"d29-02","lat":null,"lng":null,"memo":"짐 내려놓기","name":"덴가차야 숙소","region":"","start":"19:05"},
+{"id":"m29-02","day":29,"start":"19:24","end":"19:29","about":false,"name":"덴가차야역 → 난카이 난바역","memo":"난카이 본선 난바행 · 180엔. 몇 분마다 있음","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"天下茶屋駅","b":"南海難波駅","al":[34.6371933,135.4967073],"bl":[34.6629331,135.5022953]},
+{"about":false,"day":29,"done":false,"end":"20:15","id":"d29-04","lat":34.662968,"lng":135.504374,"memo":"Namco 닛폰바시점 1층. 평소 21시까지. 입국이 늦으면 짐을 난바역 보관함에 맡기고 여기로 바로","name":"아이마스 공식 숍","region":"namba","start":"19:40","gq":"アイドルマスター オフィシャルショップ 大阪日本橋","pid":"ChIJQUm6dwjnAGARkJxMomDeUsc"},
 {"about":false,"day":29,"done":false,"end":"20:55","id":"d29-05","lat":34.6619345,"lng":135.5050914,"memo":"2·3층, 모모카 중고 굿즈. 21시까지","name":"스루가야 오타로드점","region":"namba","start":"20:20","gq":"駿河屋 オタロード店","pid":"ChIJe0ootmnnAGARPJgwdNjDAEY"},
 {"about":false,"day":29,"done":false,"end":"22:10","id":"d29-06","lat":34.6687,"lng":135.5028,"memo":"저녁","name":"도톤보리","region":"namba","start":"21:10","gq":"道頓堀 大阪","pid":""},
 {"about":false,"day":29,"done":false,"end":"22:20","id":"d29-07","lat":34.66905,"lng":135.5013,"memo":"글리코 간판, 강변 등불","name":"에비스바시","region":"namba","start":"22:10","gq":"戎橋 道頓堀 大阪","pid":""},
-{"about":false,"day":29,"done":false,"end":"","id":"d29-08","lat":null,"lng":null,"memo":"난바역에서 난카이","name":"숙소 도착","region":"","start":"22:45"},
-{"about":false,"day":30,"done":false,"end":"","id":"d30-09","lat":null,"lng":null,"memo":"","name":"덴가차야역 출발","region":"","start":"08:00","gq":"天下茶屋駅","pid":""},
-{"about":false,"day":30,"done":false,"end":"","id":"d30-10","lat":35.0037,"lng":135.769,"memo":"버스 207번, 기요미즈미치 하차","name":"교토카와라마치역","region":"higashi","start":"09:05","gq":"京都河原町駅","pid":""},
+{"id":"m29-03","day":29,"start":"22:30","end":"22:34","about":false,"name":"난카이 난바역 → 덴가차야역","memo":"난카이 본선 · 180엔. 유료 특급은 타지 않기. 다음 22:42","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"南海難波駅","b":"天下茶屋駅","al":[34.6629331,135.5022953],"bl":[34.6371933,135.4967073]},
+{"about":true,"day":29,"done":false,"end":"","id":"d29-08","lat":null,"lng":null,"memo":"","name":"숙소 도착","region":"","start":"22:40"},
+{"about":false,"day":30,"done":false,"end":"","id":"d30-09","lat":null,"lng":null,"memo":"07:48 열차를 타야 기요미즈데라에 09:30 전 도착","name":"숙소 출발","region":"","start":"07:35","gq":"","pid":""},
+{"id":"m30-04","day":30,"start":"07:48","end":"08:00","about":false,"name":"덴가차야역 → 기타하마역","memo":"사카이스지선 기타센리행","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"天下茶屋駅","b":"北浜駅 大阪","al":[34.6371933,135.4967073],"bl":[34.6916963,135.5066515]},
+{"id":"m30-05","day":30,"start":"08:06","end":"08:57","about":false,"name":"기타하마역 → 시치조역","memo":"기타하마역에서 환승 도보 3분. 게이한 특급 데마치야나기행 · 숙소에서 기요미즈데라까지 합계 960엔","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"北浜駅 大阪","b":"七条駅 京阪","al":[34.6916963,135.5066515],"bl":[34.98945,135.76755]},
+{"id":"m30-06","day":30,"start":"09:05","end":"09:14","about":false,"name":"시치조게이한마에 정류장 → 기요미즈미치 정류장","memo":"역에서 도보 3분. 시버스 206번 기타오지행(기요미즈데라·기온 경유) · 230엔","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"bus","a":"七条京阪前 バス停","b":"清水道 バス停","al":[34.98905,135.7687],"bl":[34.9969,135.7782]},
 {"about":false,"day":30,"done":false,"end":"10:15","id":"d30-11","lat":34.9948,"lng":135.785,"memo":"경치, 건물 설명판","name":"기요미즈데라","region":"higashi","start":"09:30","gq":"清水寺 京都","pid":""},
-{"about":false,"day":30,"done":false,"end":"","id":"d30-12","lat":34.99695,"lng":135.78103,"memo":"거리 구경","name":"산넨자카","region":"higashi","start":"10:20","gq":"三年坂 京都 東山","pid":""},
+{"about":false,"day":30,"done":false,"end":"","id":"d30-12","lat":34.99695,"lng":135.78103,"memo":"거리 구경","name":"산넨자카","region":"higashi","start":"10:23","gq":"三年坂 京都 東山","pid":""},
 {"about":false,"day":30,"done":false,"end":"","id":"d30-13","lat":34.9986,"lng":135.78082,"memo":"거리 구경","name":"니넨자카","region":"higashi","start":"10:32","gq":"二寧坂 京都 東山","pid":""},
 {"about":false,"day":30,"done":false,"end":"","id":"d30-14","lat":35.00013,"lng":135.77946,"memo":"촬영 금지","name":"이시베코지","region":"higashi","start":"10:45","gq":"石塀小路 京都","pid":""},
 {"about":false,"day":30,"done":false,"end":"11:10","id":"d30-15","lat":35.00365,"lng":135.77855,"memo":"외관","name":"야사카신사","region":"higashi","start":"10:55","gq":"八坂神社 京都 祇園","pid":""},
-{"about":false,"day":30,"done":false,"end":"","id":"d30-16","lat":35.002,"lng":135.775,"memo":"큰길만. 기온시조역으로 이동","name":"하나미코지","region":"higashi","start":"11:10","gq":"花見小路通 京都","pid":""},
-{"about":true,"day":30,"done":false,"end":"","id":"d30-17","lat":34.9688,"lng":135.76915,"memo":"","name":"후시미이나리역(게이한)","region":"inari","start":"11:45","gq":"伏見稲荷駅 京阪","pid":""},
+{"about":false,"day":30,"done":false,"end":"11:22","id":"d30-16","lat":35.002,"lng":135.775,"memo":"큰길만","name":"하나미코지","region":"higashi","start":"11:10","gq":"花見小路通 京都","pid":""},
+{"id":"m30-07","day":30,"start":"11:32","end":"11:41","about":false,"name":"기온시조역 → 후시미이나리역","memo":"게이한 본선 요도야바시 방면 · 240엔. 12분 간격(11:20, 11:44). 특급은 서지 않으니 준급·보통을 타기","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"祇園四条駅","b":"伏見稲荷駅","al":[35.0039708,135.7720929],"bl":[34.9687187,135.7693455]},
 {"about":true,"day":30,"done":false,"end":"","id":"d30-18","lat":34.96715,"lng":135.77275,"memo":"센본토리이로 이어짐","name":"후시미이나리 본전","region":"inari","start":"11:50","gq":"伏見稲荷大社","pid":""},
-{"about":true,"day":30,"done":false,"end":"12:30","id":"d30-19","lat":34.96655,"lng":135.77563,"memo":"역으로 내려가 나라로 출발","name":"오쿠샤 봉배소","region":"inari","start":"12:15","gq":"伏見稲荷大社 奥社奉拝所","pid":""},
-{"about":false,"day":30,"done":false,"end":"14:00","id":"d30-20","lat":34.684134,"lng":135.828547,"memo":"점심 25분","name":"긴테쓰나라역","region":"nara","start":"13:35","gq":"近鉄奈良駅","pid":""},
+{"about":true,"day":30,"done":false,"end":"12:35","id":"d30-19","lat":34.96655,"lng":135.77563,"memo":"12:53 열차. 역까지 내려가는 시간 포함","name":"오쿠샤 봉배소","region":"inari","start":"12:15","gq":"伏見稲荷大社 奥社奉拝所","pid":""},
+{"id":"m30-08","day":30,"start":"12:53","end":"13:01","about":false,"name":"후시미이나리역 → 단바바시역","memo":"게이한 보통 나카노시마행","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"伏見稲荷駅","b":"丹波橋駅 京阪","al":[34.9687187,135.7693455],"bl":[34.93905,135.7665]},
+{"id":"m30-09","day":30,"start":"13:05","end":"13:42","about":false,"name":"긴테쓰탄바바시역 → 긴테쓰나라역","memo":"환승 도보 3분. 긴테쓰 급행 나라행 · 후시미이나리부터 합계 920엔. 놓치면 13:35(14:12 도착)","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"近鉄丹波橋駅","b":"近鉄奈良駅","al":[34.9384149,135.7663899],"bl":[34.6842485,135.8275275]},
+{"about":false,"day":30,"done":false,"end":"14:02","id":"d30-20","lat":34.684134,"lng":135.828547,"memo":"점심 20분","name":"긴테쓰나라역 근처 점심","region":"nara","start":"13:42","gq":"近鉄奈良駅","pid":""},
 {"about":false,"day":30,"done":false,"end":"","id":"d30-21","lat":34.6832,"lng":135.83135,"memo":"외관, 나라공원으로 걷기. 시간이 모자라면 가장 먼저 뺄 곳","name":"고후쿠지","region":"nara","start":"14:08","gq":"興福寺 奈良","pid":""},
 {"about":false,"day":30,"done":false,"end":"15:18","id":"d30-22","lat":34.68898,"lng":135.83982,"memo":"17시까지","name":"도다이지 대불전","region":"nara","start":"14:43","gq":"東大寺 大仏殿","pid":""},
 {"about":false,"day":30,"done":false,"end":"15:48","id":"d30-23","lat":34.68935,"lng":135.84425,"memo":"전망","name":"이월당","region":"nara","start":"15:28","gq":"東大寺 二月堂","pid":""},
 {"about":false,"day":30,"done":false,"end":"16:23","id":"d30-24","lat":34.6814,"lng":135.8484,"memo":"외관. 시간이 모자라면 두 번째로 뺄 곳","name":"가스가타이샤","region":"nara","start":"16:08","gq":"春日大社","pid":""},
-{"about":false,"day":30,"done":false,"end":"","id":"d30-25","lat":34.684134,"lng":135.828547,"memo":"난바에서 미도스지선 환승","name":"긴테쓰나라역 출발","region":"nara","start":"17:05","gq":"近鉄奈良駅","pid":""},
-{"about":false,"day":30,"done":false,"end":"","id":"d30-26","lat":34.70345,"lng":135.4982,"memo":"","name":"우메다역(미도스지선)","region":"umeda","start":"18:05","gq":"梅田駅 大阪メトロ御堂筋線","pid":""},
+{"id":"m30-10","day":30,"start":"17:05","end":"17:46","about":false,"name":"긴테쓰나라역 → 오사카난바역","memo":"긴테쓰 급행 오사카난바행","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"近鉄奈良駅","b":"大阪難波駅","al":[34.6842485,135.8275275],"bl":[34.6668,135.4997]},
+{"id":"m30-11","day":30,"start":"17:51","end":"18:00","about":false,"name":"난바역(미도스지선) → 우메다역(미도스지선)","memo":"환승 도보 3분. 미도스지선 미노오카야노 방면 · 나라부터 합계 920엔","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"なんば駅 御堂筋線","b":"梅田駅 大阪メトロ","al":[34.6672,135.5002],"bl":[34.7032152,135.4976426]},
 {"about":false,"day":30,"done":false,"end":"18:40","id":"d30-27","lat":34.70603,"lng":135.50209,"memo":"중고 굿즈, 20시까지 예상","name":"라신반 우메다점","region":"umeda","start":"18:15","gq":"らしんばん 梅田店","pid":"ChIJG703ETDnAGARc5mbRlO9-Jo"},
 {"about":false,"day":30,"done":false,"end":"19:15","id":"d30-28","lat":34.70304,"lng":135.50383,"memo":"오래된 굿즈, 20시까지 예상","name":"만다라케 우메다점","region":"umeda","start":"18:50","gq":"まんだらけ 梅田店","pid":"ChIJmxtDKuvmAGARwA6ydJZjHcc"},
 {"about":false,"day":30,"done":false,"end":"19:50","id":"d30-29","lat":34.70696,"lng":135.49908,"memo":"신품 굿즈, 21시까지 예상","name":"애니메이트 우메다점","region":"umeda","start":"19:30","gq":"アニメイト梅田","pid":"ChIJuwLzDpTmAGARlCzB_9LgCms"},
 {"about":false,"day":30,"done":false,"end":"20:40","id":"d30-30","lat":34.70742,"lng":135.50023,"memo":"5·6층, 22시까지","name":"스루가야 차야마치점","region":"umeda","start":"19:55","gq":"駿河屋 梅田茶屋町店","pid":"ChIJR6dLauXnAGARRqQ_4cLB8kU"},
 {"about":false,"day":30,"done":false,"end":"21:40","id":"d30-31","lat":null,"lng":null,"memo":"날씨를 보고 하루카스 31일 표를 온라인으로 구매(1,980엔, 환불 불가)","name":"우메다 저녁","region":"","start":"20:50"},
-{"about":false,"day":30,"done":false,"end":"","id":"d30-32","lat":null,"lng":null,"memo":"","name":"숙소 도착","region":"","start":"22:10"},
-{"about":false,"day":31,"done":false,"end":"","id":"d31-33","lat":null,"lng":null,"memo":"","name":"덴가차야역 출발","region":"","start":"08:00","gq":"天下茶屋駅","pid":""},
-{"about":false,"day":31,"done":false,"end":"","id":"d31-34","lat":34.70665,"lng":135.196,"memo":"폭포까지 걷기","name":"신코베역","region":"kobe","start":"09:10","gq":"新神戸駅","pid":""},
+{"id":"m30-12","day":30,"start":"21:49","end":"22:11","about":false,"name":"우메다역(미도스지선) → 덴가차야역","memo":"미도스지선을 타고 도부쓰엔마에역에서 사카이스지선 덴가차야행으로 환승. 22분","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"梅田駅 大阪メトロ","b":"天下茶屋駅","al":[34.7032152,135.4976426],"bl":[34.6371933,135.4967073]},
+{"about":true,"day":30,"done":false,"end":"","id":"d30-32","lat":null,"lng":null,"memo":"","name":"숙소 도착","region":"","start":"22:15"},
+{"about":false,"day":31,"done":false,"end":"","id":"d31-33","lat":null,"lng":null,"memo":"07:52 열차","name":"숙소 출발","region":"","start":"07:40","gq":"","pid":""},
+{"id":"m31-13","day":31,"start":"07:52","end":"07:58","about":false,"name":"덴가차야역 → 닛폰바시역","memo":"사카이스지선 이바라키시행","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"天下茶屋駅","b":"日本橋駅 大阪","al":[34.6371933,135.4967073],"bl":[34.6669,135.5066]},
+{"id":"m31-14","day":31,"start":"08:04","end":"08:57","about":false,"name":"긴테쓰닛폰바시역 → 고베산노미야역(한신)","memo":"환승 도보 2분. 쾌속급행 고베산노미야행, 갈아타지 않음","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"近鉄日本橋駅","b":"神戸三宮駅 阪神","al":[34.6669,135.5062],"bl":[34.6938,135.1953]},
+{"id":"m31-15","day":31,"start":"09:04","end":"09:06","about":false,"name":"산노미야역(지하철) → 신코베역","memo":"환승 도보 6분. 세이신·야마테선 · 숙소부터 합계 1,050엔. 놓치면 다음 열차","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"三宮駅 西神・山手線","b":"新神戸駅","al":[34.69358,135.19165],"bl":[34.7062884,135.1954675]},
 {"about":false,"day":31,"done":false,"end":"","id":"d31-35","lat":34.7097,"lng":135.19382,"memo":"폭포","name":"누노비키폭포","region":"kobe","start":"09:25","gq":"布引の滝 神戸","pid":""},
-{"about":false,"day":31,"done":false,"end":"10:00","id":"d31-36","lat":34.70972,"lng":135.19448,"memo":"역 뒤 산길(北野道)은 통행금지. 신코베역으로 내려와 시내 길로 이동","name":"미하라시전망대","region":"kobe","start":"09:45","gq":"みはらし展望台 神戸","pid":"ChIJ53N32e-OAGARz2TuJrAT5pc"},
-{"about":true,"day":31,"done":false,"end":"","id":"d31-37","lat":34.70196,"lng":135.18959,"memo":"언덕 위 전망","name":"기타노텐만신사","region":"kobe","start":"10:35","gq":"北野天満神社 神戸","pid":"ChIJVVWpVt6OAGARONPs0K8XI4Q"},
+{"about":false,"day":31,"done":false,"end":"10:00","id":"d31-36","lat":34.70972,"lng":135.19448,"memo":"역 뒤 산길(北野道)은 통행금지. 신코베역으로 내려와 시내 길로","name":"미하라시전망대","region":"kobe","start":"09:45","gq":"みはらし展望台 神戸","pid":"ChIJ53N32e-OAGARz2TuJrAT5pc"},
+{"about":true,"day":31,"done":false,"end":"","id":"d31-37","lat":34.70196,"lng":135.18959,"memo":"언덕 위 전망","name":"기타노텐만신사","region":"kobe","start":"10:36","gq":"北野天満神社 神戸","pid":"ChIJVVWpVt6OAGARONPs0K8XI4Q"},
 {"about":false,"day":31,"done":false,"end":"","id":"d31-38","lat":34.70139,"lng":135.18952,"memo":"외관","name":"카자미도리의 집","region":"kobe","start":"10:45","gq":"風見鶏の館 神戸","pid":""},
 {"about":true,"day":31,"done":false,"end":"","id":"d31-39","lat":34.70099,"lng":135.18925,"memo":"외관","name":"모에기의 집","region":"kobe","start":"10:53","gq":"萌黄の館 神戸","pid":""},
 {"about":true,"day":31,"done":false,"end":"11:10","id":"d31-40","lat":34.70093,"lng":135.1909,"memo":"외관","name":"트릭아트","region":"kobe","start":"11:00","gq":"神戸トリックアート 不思議な領事館","pid":""},
-{"about":false,"day":31,"done":false,"end":"","id":"d31-41","lat":34.69472,"lng":135.19072,"memo":"외관","name":"이쿠타신사","region":"kobe","start":"11:17","gq":"生田神社 神戸","pid":""},
+{"about":false,"day":31,"done":false,"end":"","id":"d31-41","lat":34.69472,"lng":135.19072,"memo":"외관","name":"이쿠타신사","region":"kobe","start":"11:23","gq":"生田神社 神戸","pid":""},
 {"about":false,"day":31,"done":false,"end":"12:31","id":"d31-42","lat":34.693,"lng":135.19174,"memo":"점심, 고베관 6층","name":"스테이크랜드","region":"kobe","start":"11:31","gq":"ステーキランド 神戸館","pid":"ChIJVVUFoeSOAGAR4_Sbxs2rOzs"},
-{"about":false,"day":31,"done":false,"end":"","id":"d31-43","lat":34.68852,"lng":135.18863,"memo":"슈크림","name":"에스트 로열","region":"kobe","start":"12:40","gq":"エスト・ローヤル 元町","pid":"ChIJQX7Ipf2OAGAROity7YQwQVM"},
-{"about":false,"day":31,"done":false,"end":"","id":"d31-44","lat":34.68817,"lng":135.18812,"memo":"거리 구경","name":"난킨마치 광장","region":"kobe","start":"12:46","gq":"南京町広場 神戸","pid":""},
+{"about":false,"day":31,"done":false,"end":"","id":"d31-43","lat":34.68852,"lng":135.18863,"memo":"슈크림","name":"에스트 로열","region":"kobe","start":"12:43","gq":"エスト・ローヤル 元町","pid":"ChIJQX7Ipf2OAGAROity7YQwQVM"},
+{"about":false,"day":31,"done":false,"end":"","id":"d31-44","lat":34.68817,"lng":135.18812,"memo":"거리 구경","name":"난킨마치 광장","region":"kobe","start":"12:49","gq":"南京町広場 神戸","pid":""},
 {"about":false,"day":31,"done":false,"end":"13:31","id":"d31-45","lat":34.68128,"lng":135.18925,"memo":"항구 풍경","name":"메리켄파크","region":"kobe","start":"13:11","gq":"メリケンパーク 神戸","pid":""},
-{"about":false,"day":31,"done":false,"end":"","id":"d31-46","lat":34.6897,"lng":135.18735,"memo":"오사카역까지 약 35분","name":"모토마치역","region":"kobe","start":"13:43","gq":"元町駅 神戸 JR","pid":""},
-{"about":false,"day":31,"done":false,"end":"15:51","id":"d31-47","lat":34.68731,"lng":135.52585,"memo":"해자, 천수각 외관(휴관)","name":"오사카성 주위","region":"south","start":"14:51","gq":"大阪城公園","pid":""},
-{"about":false,"day":31,"done":false,"end":"17:30","id":"d31-48","lat":34.64585,"lng":135.51395,"memo":"노을과 야경. 오래 막히면 16층 무료 정원 먼저","name":"아베노하루카스","region":"south","start":"16:25","gq":"あべのハルカス","pid":""},
-{"about":false,"day":31,"done":false,"end":"","id":"d31-49","lat":34.6505,"lng":135.511,"memo":"지나가며 구경","name":"덴노지공원","region":"south","start":"17:35","gq":"天王寺公園","pid":""},
-{"about":false,"day":31,"done":false,"end":"19:00","id":"d31-50","lat":34.6525,"lng":135.50632,"memo":"외관, 저녁. 에비스초역에서 사카이스지선","name":"신세카이 · 쓰텐카쿠","region":"south","start":"18:00","gq":"通天閣","pid":""},
-{"about":true,"day":31,"done":false,"end":"","id":"d31-51","lat":34.691159,"lng":135.506571,"memo":"","name":"기타하마역","region":"naka","start":"19:20","gq":"北浜駅 大阪","pid":""},
+{"id":"m31-16","day":31,"start":"13:52","end":"14:22","about":false,"name":"모토마치역 → 오사카역","memo":"JR 고베선 쾌속 · 420엔. 갈아타지 않음","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"元町駅 神戸","b":"大阪駅","al":[34.6895662,135.1873482],"bl":[34.7024854,135.4959506]},
+{"id":"m31-17","day":31,"start":"14:29","end":"14:39","about":false,"name":"오사카역 → 오사카조코엔역","memo":"JR 오사카 순환선 · 180엔. 다음 14:34","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"大阪駅","b":"大阪城公園駅","al":[34.7024854,135.4959506],"bl":[34.6885789,135.534485]},
+{"about":false,"day":31,"done":false,"end":"15:51","id":"d31-47","lat":34.68731,"lng":135.52585,"memo":"해자, 천수각 외관(휴관)","name":"오사카성 주위","region":"south","start":"14:52","gq":"大阪城公園","pid":""},
+{"id":"m31-18","day":31,"start":"16:09","end":"16:21","about":false,"name":"오사카조코엔역 → 덴노지역","memo":"JR 오사카 순환선 · 180엔. 놓치면 16:14","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"大阪城公園駅","b":"天王寺駅","al":[34.6885789,135.534485],"bl":[34.6473102,135.513869]},
+{"about":false,"day":31,"done":false,"end":"17:30","id":"d31-48","lat":34.64585,"lng":135.51395,"memo":"노을과 야경. 오래 막히면 16층 무료 정원 먼저","name":"아베노하루카스","region":"south","start":"16:27","gq":"あべのハルカス","pid":""},
+{"about":false,"day":31,"done":false,"end":"","id":"d31-49","lat":34.6505,"lng":135.511,"memo":"지나가며 구경","name":"덴노지공원","region":"south","start":"17:41","gq":"天王寺公園","pid":""},
+{"about":false,"day":31,"done":false,"end":"19:00","id":"d31-50","lat":34.6525,"lng":135.50632,"memo":"외관, 저녁","name":"신세카이 · 쓰텐카쿠","region":"south","start":"18:00","gq":"通天閣","pid":""},
+{"id":"m31-19","day":31,"start":"19:10","end":"19:17","about":false,"name":"에비스초역 → 기타하마역","memo":"사카이스지선 북쪽 방면 · 240엔. 4~5분 간격","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"恵美須町駅","b":"北浜駅 大阪","al":[34.6556306,135.5056361],"bl":[34.6916963,135.5066515]},
 {"about":false,"day":31,"done":false,"end":"19:40","id":"d31-52","lat":34.692783,"lng":135.506474,"memo":"강변 야경","name":"나카노시마공원","region":"naka","start":"19:25","gq":"中之島公園 大阪","pid":""},
 {"about":false,"day":31,"done":false,"end":"19:55","id":"d31-53","lat":34.693457,"lng":135.504005,"memo":"외관","name":"중앙공회당","region":"naka","start":"19:45","gq":"大阪市中央公会堂","pid":""},
 {"about":false,"day":31,"done":false,"end":"20:10","id":"d31-54","lat":34.693803,"lng":135.502198,"memo":"정면과 가로수길 조명","name":"오사카 시청","region":"naka","start":"20:00","gq":"大阪市役所","pid":""},
 {"about":false,"day":31,"done":false,"end":"20:20","id":"d31-55","lat":34.693704,"lng":135.500391,"memo":"외관","name":"일본은행 구관","region":"naka","start":"20:12","gq":"日本銀行 大阪支店 旧館","pid":""},
-{"about":false,"day":31,"done":false,"end":"20:40","id":"d31-56","lat":34.691515,"lng":135.500945,"memo":"가로수 조명, 요도야바시역","name":"미도스지","region":"naka","start":"20:25","gq":"淀屋橋駅","pid":""},
-{"about":false,"day":31,"done":false,"end":"","id":"d31-57","lat":null,"lng":null,"memo":"","name":"숙소 도착","region":"","start":"21:05"}].map(s=>({...s})),KEY='kansai-plan-v1';
+{"about":false,"day":31,"done":false,"end":"20:40","id":"d31-56","lat":34.691515,"lng":135.500945,"memo":"가로수 조명","name":"미도스지","region":"naka","start":"20:25","gq":"淀屋橋駅","pid":""},
+{"id":"m31-20","day":31,"start":"20:47","end":"20:57","about":false,"name":"요도야바시역 → 도부쓰엔마에역","memo":"미도스지선 나카모즈행","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"淀屋橋駅","b":"動物園前駅","al":[34.692552,135.5014129],"bl":[34.6486,135.5058]},
+{"id":"m31-21","day":31,"start":"21:01","end":"21:05","about":false,"name":"도부쓰엔마에역 → 덴가차야역","memo":"환승 도보 1분. 사카이스지선 덴가차야행 · 요도야바시부터 합계 240엔","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","a":"動物園前駅","b":"天下茶屋駅","al":[34.6486,135.5058],"bl":[34.6371933,135.4967073]},
+{"about":true,"day":31,"done":false,"end":"","id":"d31-57","lat":null,"lng":null,"memo":"","name":"숙소 도착","region":"","start":"21:10"}].map(s=>({...s})),KEY='kansai-plan-v1';
 let S=new Map,can=true,day=29,reg='all',map=null,ready=false,sel=null,put=null,edit=null,undo=[],got=true,spot=null;
 try{const d=+localStorage.getItem('kansai-day');if(DAY[d])day=d}catch{}
 {const n=new Date;if(n.getFullYear()===2026&&n.getMonth()===11&&DAY[n.getDate()])day=n.getDate()}
 const of=d=>[...S.values()].filter(s=>s.day===d).sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:a.id<b.id?-1:1);
-const has=s=>s.lat!=null&&s.lng!=null;
+const has=s=>!s.kind&&s.lat!=null&&s.lng!=null;
 const regs=()=>[...new Set(of(day).filter(s=>REG[s.region]).map(s=>s.region))];
 const nums=()=>{const o={};let n=0;for(const s of of(day))if(has(s))o[s.id]=++n;return o};
 let tt;const toast=t=>{$('toast').textContent=t;(document.querySelector('dialog[open]')||document.body).append($('toast'));$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
 /* 구글 지도 연결: 공식 Maps URLs 형식이라 키가 필요 없고, 휴대폰에서는 앱으로 열린다 */
 const enc=encodeURIComponent,ll=s=>s.lat+','+s.lng,phone=/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);
-const canG=s=>!!s.gq||has(s);
+const canG=s=>!s.kind&&(!!s.gq||has(s));
+const gMove=(a,b,m)=>'https://www.google.com/maps/dir/?api=1&origin='+enc(a)+'&destination='+enc(b)+'&travelmode='+({walk:'walking',taxi:'driving'}[m]||'transit');
 const gView=s=>'https://www.google.com/maps/search/?api=1&query='+enc(s.gq||ll(s))+(s.pid?'&query_place_id='+s.pid:'');
 const gEnd=(k,s)=>`&${k}=${enc(has(s)?ll(s):s.gq)}${s.pid?`&${k}_place_id=${s.pid}`:''}`;
 const gDir=(a,b,m)=>'https://www.google.com/maps/dir/?api=1'+(a?gEnd('origin',a):'')+gEnd('destination',b)+(m?'&travelmode='+m:'')+(a&&m==='walking'&&via(a,b)?'&waypoints='+enc(via(a,b)):'');
@@ -254,16 +272,35 @@ const gDir=(a,b,m)=>'https://www.google.com/maps/dir/?api=1'+(a?gEnd('origin',a)
 const VIA={'ChIJ53N32e-OAGARz2TuJrAT5pc>ChIJVVWpVt6OAGARONPs0K8XI4Q':'34.70665,135.196|34.7026,135.1934'},via=(a,b)=>a.pid&&b.pid&&VIA[a.pid+'>'+b.pid]||'';
 const gWalk=l=>gDir(l[0],l.at(-1),'walking')+(l.length>2?'&waypoints='+enc(l.slice(1,-1).map(ll).join('|')):'');
 // 1.5km 넘게 떨어진 곳은 대중교통, 가까운 곳들은 도보 경로로 묶는다. 경유지는 휴대폰 3곳, PC 9곳까지
-const legs=d=>{const P=of(d).filter(has),out=[],mx=phone?5:11;let g=[];
-  const flush=()=>{for(let i=0;i<g.length-1;i+=mx-1){const c=g.slice(i,i+mx);out.push({w:1,l:c,u:gWalk(c)})}};
-  for(const s of P){const p=g.at(-1);if(p&&km(p,s)>1.5){flush();out.push({w:0,l:[p,s],u:gDir(p,s,'transit')});g=[]}else if(p&&via(p,s)){flush();out.push({w:1,n:'통행금지 산길을 피해 신코베역과 시내 길로 이동',l:[p,s],u:gDir(p,s,'walking')});g=[]}if(!g.length||ll(g.at(-1))!==ll(s))g.push(s)}flush();return out};
+const LL=p=>({lat:p[0],lng:p[1]});
+// 장소와 역을 차례로 잇는 선: [시작, 끝, 탈것이면 1]
+const path=d=>{const o=[];let p=null;for(const s of of(d)){if(s.kind){if(s.al){if(p)o.push([p,s.al,0]);if(s.bl)o.push([s.al,s.bl,1]);p=s.bl||s.al}else p=s.bl||null}else if(has(s)){const q=[s.lat,s.lng];if(p)o.push([p,q,0]);p=q}}return o};
+// 구글로 보낼 구간: 걷는 곳은 묶고(경유지는 휴대폰 3곳, PC 9곳), 이어 타는 열차는 하나로 합친다
+const legs=d=>{const out=[],mx=phone?5:11;let g=[],mv=null;
+  const flush=()=>{for(let i=0;i<g.length-1;i+=mx-1){const c=g.slice(i,i+mx);if(c.length===2&&km(c[0],c[1])<.15)continue;out.push({t:'도보',l:c,u:gWalk(c)})}g=[]};
+  const end=()=>{if(mv)out.push({t:mv.t,l:[{name:mv.n1},{name:mv.n2}],n:mv.n,u:gMove(mv.a,mv.b,mv.m)});mv=null};
+  const nm=s=>s.name.split(' → ');
+  for(const s of of(d)){
+    if(s.kind){const[n1,n2]=nm(s);if(mv&&mv.bl&&s.al&&km(LL(mv.bl),LL(s.al))<.6&&min(s.start)-mv.end<16&&mv.m!=='walk'&&s.mode!=='walk'){mv.n+=(mv.n?', ':'')+n1+' 환승';mv.b=s.b;mv.n2=n2||s.name;mv.bl=s.bl;mv.end=min(s.end||s.start);if(mv.m!==s.mode)mv.t='대중교통'}
+      else{end();if(s.al)g.push({...LL(s.al),name:n1});flush();mv={t:MODE[s.mode],m:s.mode,a:s.a,b:s.b,n1,n2:n2||'',n:'',bl:s.bl,end:min(s.end||s.start)}}
+      continue}
+    if(!has(s))continue;
+    if(mv){const b=mv.bl,n=mv.n2;end();if(b)g=[{...LL(b),name:n}]}
+    const p=g.at(-1);
+    if(p&&via(p,s)){flush();out.push({t:'도보',n:'통행금지 산길을 피해 신코베역과 시내 길로 이동',l:[p,s],u:gDir(p,s,'walking')});g=[]}
+    else if(p&&km(p,s)>1.5){flush();out.push({t:'대중교통',l:[p,s],u:gDir(p,s,'transit')});g=[]}
+    if(!g.length||ll(g.at(-1))!==ll(s))g.push(s)}
+  end();flush();return out};
+// 걷는 시간 추정: 직선거리의 1.3배를 분속 70m로
+const walk=(p,q,s0,s)=>{if(!p||!q)return'';if(s0&&via(s0,s))return'걷기 약 36분 · 2.0km (신코베역을 거쳐 시내 길로)';const k=km(LL(p),LL(q))*1.3;if(k<.1)return'';if(k>3.2)return'x';return`걷기 약 ${Math.max(2,Math.round(k*1000/70))}분 · ${k<1?Math.round(k*20)*50+'m':k.toFixed(1)+'km'}`};
 const A=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 const status=t=>$('st').textContent=t;
 
 /* 저장: 이 브라우저 안에 보관 */
+const MODE={rail:'전철',bus:'버스',walk:'걷기',taxi:'택시'},pt=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=85&&Math.abs(p[1])<=180?[p[0],p[1]]:null;
 const BY=Object.fromEntries(base.map(b=>[b.id,b]));
 const gg=d=>{const b=d.gq==null&&BY[d.id]?.name===d.name?BY[d.id]:d;return{gq:String(b.gq??''),pid:/^[\w-]{10,200}$/.test(b.pid)?b.pid:''}};
-const clean=d=>({id:String(d.id),day:+d.day,start:/^\d\d:\d\d$/.test(d.start)?d.start:'00:00',end:/^\d\d:\d\d$/.test(d.end)?d.end:'',about:!!d.about,name:String(d.name??''),memo:String(d.memo??''),region:REG[d.region]?d.region:'',lat:Number.isFinite(d.lat)&&Math.abs(d.lat)<=85?d.lat:null,lng:Number.isFinite(d.lng)&&Math.abs(d.lng)<=180?d.lng:null,done:!!d.done,...gg(d)});
+const clean=d=>({id:String(d.id),day:+d.day,start:/^\d\d:\d\d$/.test(d.start)?d.start:'00:00',end:/^\d\d:\d\d$/.test(d.end)?d.end:'',about:!!d.about,name:String(d.name??''),memo:String(d.memo??''),region:REG[d.region]?d.region:'',lat:Number.isFinite(d.lat)&&Math.abs(d.lat)<=85?d.lat:null,lng:Number.isFinite(d.lng)&&Math.abs(d.lng)<=180?d.lng:null,done:!!d.done,...gg(d),...(d.kind==='move'?{kind:'move',mode:MODE[d.mode]?d.mode:'rail',a:String(d.a??''),b:String(d.b??''),al:pt(d.al),bl:pt(d.bl)}:{})});
 const toMap=a=>new Map(a.map(clean).filter(s=>DAY[s.day]).map(s=>[s.id,s]));
 const km=(a,b)=>Math.hypot((a.lat-b.lat)*111,(a.lng-b.lng)*91);
 const near=(la,ln)=>{let b='',d=2.5;for(const s of S.values())if(has(s)&&s.region){const k=km(s,{lat:la,lng:ln});if(k<d)d=k,b=s.region}return b};
@@ -281,14 +318,17 @@ function draw(){
   $('days').innerHTML=Object.entries(DAY).map(([d,n])=>`<button data-d="${d}" aria-pressed="${+d===day}">${n}</button>`).join('');
   const rs=regs();if(put&&!S.has(put))put=null;if(reg!=='all'&&!rs.includes(reg))reg='all';
   $('regs').innerHTML=['all',...rs].map(r=>`<button data-r="${r}" aria-pressed="${r===reg}">${r==='all'?'하루 전체':REG[r]}</button>`).join('');
-  const N=nums(),L=of(day);let prev=null;
+  const N=nums(),L=of(day);let prev=null,last=null,ls=null;
   $('list').innerHTML=L.map(s=>{
     let w='';if(prev){const e=min(prev.end||prev.start),g=e-min(s.start);if(g>0)w=`<em>앞 일정과 ${g}분 겹침</em>`}
+    const st=s.kind?s.al:has(s)?[s.lat,s.lng]:null,wt=walk(last,st,ls,s),from=last;if(s.kind){last=s.bl||null;ls=null}else if(st){last=st;ls=s}
+    const wl=wt==='x'?`<li class="wk gap">먼 거리인데 이동이 비어 있습니다. ${A(`https://www.google.com/maps/dir/?api=1&origin=${from}&destination=${st}&travelmode=transit`,'구글에서 찾기')}</li>`:wt?`<li class="wk">${wt}</li>`:'';
     if(s.end&&s.end<s.start)w+='<em>끝 시각이 시작보다 빠름</em>';
-    const pv=prev;prev=s;const on=s.id===sel;
+    const pv=prev&&!prev.kind?prev:null;prev=s;const on=s.id===sel;
+    if(s.kind){const on=s.id===sel;return wl+`<li id="li-${esc(s.id)}" class="mv${on?' on':''}${s.done?' done':''}"><button class="row" data-s="${esc(s.id)}" aria-expanded="${on}"><span class="md">${MODE[s.mode]}</span><span class="t">${s.start}${s.about?'쯤':''}${s.end?`<small>~ ${s.end}</small>`:''}</span><span class="n"><b>${esc(s.name)}</b>${s.memo?`<span>${esc(s.memo)}</span>`:''}${w}</span></button>`+(on?`<div class="act"><button data-a="edit">수정</button><button data-a="done">${s.done?'완료 취소':'완료'}</button>${s.a&&s.b?A(gMove(s.a,s.b,s.mode),'구글 지도에서 시각 확인'):''}<p>이 이동부터 그날 끝까지 시간 밀기</p>${[-10,10,30,60].map(m=>`<button data-m="${m}">${m>0?'+':'−'}${Math.abs(m)}분</button>`).join('')}</div>`:'')+'</li>'}
     const near1=pv&&has(pv)&&has(s)&&km(pv,s)<=1.5,m=near1?'walking':'transit';
     const g=canG(s)?`<div class="gm"><b>구글 지도</b>${A(gView(s),'상세정보')}${A(gDir(null,s,''),'현재 위치에서 길찾기')}${pv&&canG(pv)?A(gDir(pv,s,m),`앞 장소에서 ${near1?'도보':'대중교통'}`)+A(gDir(pv,s,near1?'transit':'walking'),near1?'대중교통':'도보'):''}</div>`:'';
-    return`<li id="li-${esc(s.id)}" class="${on?'on ':''}${s.done?'done':''}"><button class="row" data-s="${esc(s.id)}" aria-expanded="${on}"><span class="num${N[s.id]?'':' no'}">${N[s.id]||''}</span><span class="t">${s.start}${s.about?'쯤':''}${s.end?`<small>~ ${s.end}</small>`:''}</span><span class="n"><b>${esc(s.name)}</b>${s.memo?`<span>${esc(s.memo)}</span>`:''}${w}</span></button>`+
+    return wl+`<li id="li-${esc(s.id)}" class="${on?'on ':''}${s.done?'done':''}"><button class="row" data-s="${esc(s.id)}" aria-expanded="${on}"><span class="num${N[s.id]?'':' no'}">${N[s.id]||''}</span><span class="t">${s.start}${s.about?'쯤':''}${s.end?`<small>~ ${s.end}</small>`:''}</span><span class="n"><b>${esc(s.name)}</b>${s.memo?`<span>${esc(s.memo)}</span>`:''}${w}</span></button>`+
     (on?`<div class="act"><button data-a="edit">수정</button><button data-a="done">${s.done?'완료 취소':'완료'}</button><button data-a="put">${has(s)?'핀 옮기기':'핀 놓기'}</button>${g}<p>이 장소부터 그날 끝까지 시간 밀기</p>${[-10,10,30,60].map(m=>`<button data-m="${m}">${m>0?'+':'−'}${Math.abs(m)}분</button>`).join('')}</div>`:'')+'</li>'}).join('');
   $('none').hidden=L.length>0||!got;
   $('undo').disabled=!can||!undo.length;$('add').disabled=$('reset').disabled=!can;
@@ -317,11 +357,13 @@ function view(){
   const A=L.map((s,i)=>{const q=map.project([s.lng,s.lat]);return{s,e:els[i],X:q.x,Y:q.y,x:q.x,y:q.y,v:q.x>-40&&q.y>-40&&q.x<b.width+40&&q.y<b.height+40}}),W=A.filter(p=>p.v);
   for(let i=0;i<60;i++){let mv=0;for(let a=0;a<W.length;a++)for(let c=a+1;c<W.length;c++){let dx=W[c].x-W[a].x,dy=W[c].y-W[a].y,d=Math.hypot(dx,dy);if(d>=33)continue;if(d<.5){dx=1;dy=.6;d=1.17}const m=(33-d)/2+.2;W[a].x-=dx/d*m;W[a].y-=dy/d*m;W[c].x+=dx/d*m;W[c].y+=dy/d*m;mv=1}if(!mv)break}
   for(const p of A){p.e.style.display=p.v?'':'none';p.e.style.left=p.x+'px';p.e.style.top=p.y+'px'}
-  const pts=A.map(p=>p.X.toFixed(1)+','+p.Y.toFixed(1)).join(' ');
-  $('map').querySelector(':scope>svg').innerHTML=(A.length>1?`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="6" stroke-opacity=".8"/><polyline points="${pts}" fill="none" stroke="#c8321f" stroke-width="2.5" stroke-dasharray="7 5"/>`:'')+W.filter(p=>Math.hypot(p.x-p.X,p.y-p.Y)>3).map(p=>`<line x1="${p.X}" y1="${p.Y}" x2="${p.x}" y2="${p.y}" stroke="#231815" stroke-width="2"/><circle cx="${p.X}" cy="${p.Y}" r="4" fill="#231815" stroke="#fff"/>`).join('');
+  const PR=q=>{const v=map.project([q[1],q[0]]);return v.x.toFixed(1)+','+v.y.toFixed(1)},sg=path(day),cur=S.get(sel)?.kind?S.get(sel):null;
+  const line=(q,c,w,d)=>`<polyline points="${PR(q[0])} ${PR(q[1])}" fill="none" stroke="#fff" stroke-width="${w+3.5}" stroke-opacity=".8"/><polyline points="${PR(q[0])} ${PR(q[1])}" fill="none" stroke="${c}" stroke-width="${w}"${d?' stroke-dasharray="7 5"':''}/>`;
+  const dot=q=>{const v=map.project([q[1],q[0]]);return`<rect x="${v.x-5}" y="${v.y-5}" width="10" height="10" rx="2" fill="#fff" stroke="#1f5fae" stroke-width="3"/>`};
+  $('map').querySelector(':scope>svg').innerHTML=sg.map(q=>q[2]?line(q,'#1f5fae',cur&&cur.al&&q[0]===cur.al?6:3.5):line(q,'#c8321f',2.5,1)).join('')+sg.filter(q=>q[2]).map(q=>dot(q[0])+dot(q[1])).join('')+W.filter(p=>Math.hypot(p.x-p.X,p.y-p.Y)>3).map(p=>`<line x1="${p.X}" y1="${p.Y}" x2="${p.x}" y2="${p.y}" stroke="#231815" stroke-width="2"/><circle cx="${p.X}" cy="${p.Y}" r="4" fill="#231815" stroke="#fff"/>`).join('');
   const t=W.find(p=>p.s.id===sel);$('tag').hidden=!t;if(t){$('tag').textContent=t.s.name;$('tag').style.left=t.x+'px';$('tag').style.top=t.y+'px'}
 }
-function pick(id,from){const s=S.get(id);if(!s)return;sel=from==='list'&&sel===id?null:id;put=null;if(REG[s.region]&&reg!=='all')reg=s.region;draw();if(sel&&has(s)&&from==='list')center(s);if(from==='map')$('li-'+id)?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function pick(id,from){const s=S.get(id);if(!s)return;sel=from==='list'&&sel===id?null:id;put=null;if(REG[s.region]&&reg!=='all')reg=s.region;draw();if(sel&&has(s)&&from==='list')center(s);if(sel&&s.kind&&s.al&&s.bl&&map)map.fitBounds([[Math.min(s.al[1],s.bl[1]),Math.min(s.al[0],s.bl[0])],[Math.max(s.al[1],s.bl[1]),Math.max(s.al[0],s.bl[0])]],{padding:55,maxZoom:16,duration:900});if(from==='map')$('li-'+id)?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function setDay(d){day=d;sel=null;put=null;reg=regs()[0]||'all';try{localStorage.setItem('kansai-day',d)}catch{}draw();fit();if(scrollY>300)scrollTo(0,0);$('side').scrollTop=0}
 
 /* 조작 */
@@ -332,21 +374,22 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   const s=S.get(sel);if(!s)return;
   if(b.dataset.m){const m=+b.dataset.m,l=of(day),t=l.slice(l.indexOf(s)).filter(q=>!q.done||q===s);
     if(t.some(q=>[q.start,q.end].some(v=>v&&(min(v)+m<0||min(v)+m>1439))))return toast('자정을 넘는 일정이 생겨 밀지 않았습니다');
-    change(t.map(q=>[q.id,{...q,start:hm(min(q.start)+m),end:q.end?hm(min(q.end)+m):''}]));return toast(`${t.length}개 일정을 ${Math.abs(m)}분 ${m>0?'늦췄':'당겼'}습니다`)}
+    change(t.map(q=>[q.id,{...q,start:hm(min(q.start)+m),end:q.end?hm(min(q.end)+m):''}]));return toast(`${t.length}개 일정을 ${Math.abs(m)}분 ${m>0?'늦췄':'당겼'}습니다${t.some(q=>q.kind)?'. 열차 시각은 다시 확인하세요':''}`)}
   if(b.dataset.a==='edit')open(s);
   if(b.dataset.a==='done')patch(s.id,{done:!s.done});
   if(b.dataset.a==='put'){put=s.id;if(has(s))center(s);draw()}};
 $('hx').onclick=()=>{put=null;draw()};
 $('undo').onclick=()=>{const u=undo.pop();if(u){change(u,false);toast('되돌렸습니다')}};
-$('copy').onclick=async()=>{const t=DAY[day]+'\n'+of(day).map(s=>`${s.start}${s.end?'~'+s.end:s.about?'쯤':''}  ${s.name}${s.memo?' - '+s.memo:''}`).join('\n');try{await navigator.clipboard.writeText(t);toast(DAY[day]+' 일정을 복사했습니다')}catch{toast('복사가 막혀 있습니다')}};
-$('reset').onclick=()=>$('ask').showModal();$('qn').onclick=()=>$('ask').close();
+$('copy').onclick=async()=>{const t=DAY[day]+'\n'+of(day).map(s=>`${s.start}${s.end?'~'+s.end:s.about?'쯤':''}  ${s.kind?`[${MODE[s.mode]}] `:''}${s.name}${s.memo?' - '+s.memo:''}`).join('\n');try{await navigator.clipboard.writeText(t);toast(DAY[day]+' 일정을 복사했습니다')}catch{toast('복사가 막혀 있습니다')}};
+$('reset').onclick=()=>$('ask').showModal();$('u1').onclick=()=>$('up').close();$('u2').onclick=()=>{$('up').close();$('qy').onclick()};
+$('qn').onclick=()=>$('ask').close();
 $('qy').onclick=()=>{$('ask').close();const b=new Map(base.map(s=>[s.id,s]));change([...base.map(s=>[s.id,{...s}]),...[...S.keys()].filter(i=>!b.has(i)).map(i=>[i,null])]);toast('처음 일정으로 바꿨습니다')};
 $('pins').onclick=e=>{const b=e.target.closest('.pin');if(b)pick(b.dataset.s,'map')};
 /* 구글 지도로 보내기 */
 const copyT=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{const a=document.createElement('textarea');a.value=t;(document.querySelector('dialog[open]')||document.body).append(a);a.select();const k=document.execCommand('copy');a.remove();toast(k?m:'복사가 막혀 있습니다')}};
-const linkText=d=>DAY[d]+'\n\n'+of(d).map(s=>`${s.start}${s.end?'~'+s.end:s.about?'쯤':''} ${s.name}${s.memo?'\n'+s.memo:''}${canG(s)?'\n'+gView(s):''}`).join('\n\n');
+const linkText=d=>DAY[d]+'\n\n'+of(d).map(s=>`${s.start}${s.end?'~'+s.end:s.about?'쯤':''} ${s.kind?`[${MODE[s.mode]}] `:''}${s.name}${s.memo?'\n'+s.memo:''}${canG(s)?'\n'+gView(s):s.kind&&s.a&&s.b?'\n'+gMove(s.a,s.b,s.mode):''}`).join('\n\n');
 $('goo').onclick=()=>{$('gt').textContent=DAY[day]+' 일정을 구글 지도로';const l=legs(day);
-  $('gl2').innerHTML=l.length?l.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener"><b>${x.w?'도보':'대중교통'}</b> ${esc(x.l[0].name)} → ${esc(x.l.at(-1).name)}${x.n?`<small>${esc(x.n)}</small>`:''}${x.l.length>2?`<small>${x.l.slice(1,-1).map(s=>esc(s.name)).join(', ')}</small>`:''}</a>`).join(''):'<p>핀이 두 곳 이상 있어야 경로를 만들 수 있습니다.</p>';$('gd').showModal();$('gd').scrollTop=0};
+  $('gl2').innerHTML=l.length?l.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener"><b>${x.t}</b> ${esc(x.l[0].name)} → ${esc(x.l.at(-1).name)}${x.n?`<small>${esc(x.n)}</small>`:''}${x.l.length>2?`<small>${x.l.slice(1,-1).map(s=>esc(s.name)).join(', ')}</small>`:''}</a>`).join(''):'<p>핀이 두 곳 이상 있어야 경로를 만들 수 있습니다.</p>';$('gd').showModal();$('gd').scrollTop=0};
 $('gx').onclick=()=>$('gd').close();
 $('gc').onclick=()=>copyT(linkText(day),DAY[day]+' 링크를 복사했습니다');
 $('gca').onclick=()=>copyT(Object.keys(DAY).map(d=>linkText(+d)).join('\n\n----------\n\n'),'3일 전체 링크를 복사했습니다');
@@ -358,21 +401,24 @@ $('save').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify([...
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const m=toMap(JSON.parse(await f.text()));if(!m.size)throw 0;change([...m,...[...S.keys()].filter(i=>!m.has(i)).map(i=>[i,null])]);fit();toast(`${m.size}개 일정을 불러왔습니다`)}catch{toast('일정 파일을 읽지 못했습니다')}};
 /* 수정 창 */
-const FF=['name','start','end','day','memo','about','gq'],rd=k=>k==='about'?$('f-about').checked:$('f-'+k).value,wr=(k,v)=>k==='about'?$('f-about').checked=v:$('f-'+k).value=v;
-function open(s){edit=s?.id||null;$('dt').textContent=s?'장소 수정':'장소 추가';$('del').hidden=!s;$('err').textContent='';$('f-q').value='';$('res').innerHTML='';spot=null;
-  const l=of(day),p=S.get(sel)||l.at(-1),v=s||{name:'',start:p?p.end||p.start:'09:00',end:'',day,memo:'',about:false,gq:''};for(const k of FF)wr(k,v[k]);$('dlg').showModal()}
-$('add').onclick=()=>open(null);$('no').onclick=()=>$('dlg').close();
+let isM=false;
+const FF=['name','start','end','day','memo','about','gq','mode','a','b'],rd=k=>k==='about'?$('f-about').checked:$('f-'+k).value,wr=(k,v)=>k==='about'?$('f-about').checked=v:$('f-'+k).value=v;
+function open(s,mv){edit=s?.id||null;isM=s?!!s.kind:!!mv;$('dlg').classList.toggle('m',isM);$('dt').textContent=(isM?'이동 ':'장소 ')+(s?'수정':'추가');$('del').hidden=!s;$('err').textContent='';$('f-q').value='';$('res').innerHTML='';spot=null;
+  const l=of(day),p=S.get(sel)||l.at(-1),v=s||{name:'',start:p?p.end||p.start:'09:00',end:'',day,memo:'',about:false,gq:''};for(const k of FF)wr(k,v[k]??(k==='mode'?'rail':''));$('dlg').showModal()}
+$('add').onclick=()=>open(null);$('addm').onclick=()=>open(null,true);$('no').onclick=()=>$('dlg').close();
 $('del').onclick=()=>{$('dlg').close();const s=S.get(edit);if(s){change([[s.id,null]]);toast(`‘${s.name}’을(를) 지웠습니다. 되돌리기로 살릴 수 있습니다`)}};
 /* 위치 찾기: 좌표나 구글 지도 주소는 바로 읽고, 이름은 OpenStreetMap에서 검색 */
 const coord=t=>{const m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/(-?\d{1,2}\.\d+)\s*(?:,|%2C)\s*(-?\d{1,3}\.\d+)/);return m&&Math.abs(+m[1])<=85?[+m[1],+m[2]]:null};
 let found=[],seq=0;
 const get=async u=>{const c=new AbortController,t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
+async function lookup(q){const e=encodeURIComponent(q);let r=null;
+  try{r=(await get(`https://photon.komoot.io/api/?q=${e}&lat=34.68&lon=135.5&limit=5&bbox=134.6,34.2,136.2,35.3`)).features.map(f=>({n:f.properties.name||q,a:[f.properties.city||f.properties.county,f.properties.district,f.properties.street].filter(Boolean).join(' '),p:[f.geometry.coordinates[1],f.geometry.coordinates[0]]}))}catch{}
+  if(!r?.length)try{r=(await get(`https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ko,ja&limit=5&countrycodes=jp&viewbox=134.6,35.3,136.2,34.2&bounded=1&q=${e}`)).map(f=>({n:f.name||q,a:f.display_name,p:[+f.lat,+f.lon]}))}catch{}
+  return r}
 async function search(){const q=$('f-q').value.trim();if(!q)return;const n=++seq,c=coord(q);spot=null;
   if(c){spot=c;return $('res').textContent='좌표를 읽었습니다. 저장하면 핀이 놓입니다.'}
   if(/^https?:/.test(q))return $('res').textContent='이 주소에는 좌표가 없습니다. 구글 지도에서 장소를 오른쪽 버튼으로 눌러 나오는 좌표를 붙여넣으세요.';
-  $('res').textContent='찾는 중입니다.';const e=encodeURIComponent(q);let r=null;
-  try{r=(await get(`https://photon.komoot.io/api/?q=${e}&lat=34.68&lon=135.5&limit=5&bbox=134.6,34.2,136.2,35.3`)).features.map(f=>({n:f.properties.name||q,a:[f.properties.city||f.properties.county,f.properties.district,f.properties.street].filter(Boolean).join(' '),p:[f.geometry.coordinates[1],f.geometry.coordinates[0]]}))}catch{}
-  if(!r?.length)try{r=(await get(`https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ko,ja&limit=5&countrycodes=jp&viewbox=134.6,35.3,136.2,34.2&bounded=1&q=${e}`)).map(f=>({n:f.name||q,a:f.display_name,p:[+f.lat,+f.lon]}))}catch{}
+  $('res').textContent='찾는 중입니다.';const r=await lookup(q);
   if(n!==seq)return;found=r||[];
   if(!found.length)return $('res').textContent=r?'찾지 못했습니다. 일본어나 영어 이름으로 찾거나 구글 지도 좌표를 붙여넣으세요.':'검색 서버에 연결하지 못했습니다. 구글 지도 좌표를 붙여넣으세요.';
   $('res').innerHTML=found.map((f,i)=>`<button type="button" data-i="${i}">${esc(f.n)}<small>${esc(f.a)}</small></button>`).join('')}
@@ -380,8 +426,14 @@ $('fq').onclick=search;$('f-q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing
 $('f-q').oninput=()=>{spot=null};
 $('res').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=found[+b.dataset.i];spot=f.p;$('f-gq').value=f.n;if(!$('f-name').value.trim())$('f-name').value=f.n;$('res').textContent=`‘${f.n}’ 위치로 정했습니다. 저장하면 핀이 놓입니다.`};
 $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(FF.map(k=>[k,rd(k)]));v.name=v.name.trim();v.memo=v.memo.trim();v.gq=v.gq.trim();v.day=+v.day;
+  if(isM){v.a=v.a.trim();v.b=v.b.trim();if(!v.name&&v.a&&v.b)v.name=v.a+' → '+v.b}
   if(!v.name||!v.start)return $('err').textContent='장소와 시작 시각을 넣어 주세요.';
   if(v.end&&v.end<v.start)return $('err').textContent='끝 시각이 시작보다 빠릅니다.';
+  if(isM){const o=S.get(edit),id=o?.id||'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n=clean({done:false,...o,...v,gq:'',pid:'',id,kind:'move',al:o&&o.a===v.a?o.al:null,bl:o&&o.b===v.b?o.bl:null});
+    $('dlg').close();day=n.day;sel=id;change([[id,n]]);$('li-'+id)?.scrollIntoView({block:'nearest'});
+    // 역 이름으로 좌표를 찾아 지도에 선을 그린다
+    if((n.a&&!n.al)||(n.b&&!n.bl))(async()=>{const f=async(q,had)=>had||(q?(await lookup(q))?.[0]?.p??null:null),al=pt(await f(n.a,n.al)),bl=pt(await f(n.b,n.bl)),c=S.get(id);if(!c||c.a!==n.a||c.b!==n.b)return;if(al||bl)change([[id,{...c,al,bl}]],false);if((n.a&&!al)||(n.b&&!bl))toast('일부 역 위치를 찾지 못해 지도에 선이 없을 수 있습니다')})();
+    return}
   spot??=coord($('f-q').value);
   const o=S.get(edit),id=o?.id||'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const n=clean({lat:null,lng:null,done:false,...o,...v,id});if(o&&o.gq!==n.gq)n.pid='';if(spot){[n.lat,n.lng]=spot;n.region=near(...spot)}
@@ -389,7 +441,7 @@ $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(FF.map(k=>[k,r
 
 /* 시작: 저장본이 있으면 저장본, 없으면 처음 일정 */
 try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))S=toMap(v)}catch{}
-if(!S.size)S=toMap(base);
+const own=S.size>0;if(!own)S=toMap(base);
 reg=regs()[0]||'all';draw();status('장소를 누르면 고치거나 핀을 옮길 수 있습니다.');
 const fail=t=>{$('nogl').hidden=false;$('nogl').textContent=t};
 if(!window.maplibregl)fail('지도 프로그램을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요. 일정표는 그대로 볼 수 있습니다.');
@@ -410,5 +462,6 @@ else try{
   $('re').onclick=re;addEventListener('online',re);
   fit(false);view();
 }catch{map=null;fail('이 브라우저에서는 지도를 그릴 수 없습니다. 최신 크롬이나 엣지에서 그래픽 가속을 켜고 열어 주세요.')}
+try{if(own&&localStorage.getItem('kansai-ver')!=='2')$('up').showModal();localStorage.setItem('kansai-ver','2')}catch{}
 }
 </script></body></html>
