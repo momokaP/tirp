@@ -266,7 +266,10 @@ const base=[{"id":"c29-2","day":30,"start":"00:00","end":"","about":false,"name"
 {"id":"g32-4","day":32,"start":"20:10","end":"21:08","about":false,"name":"도톤보리","memo":"저녁","region":"namba","lat":34.6687,"lng":135.5028,"done":false,"gq":"道頓堀 大阪","pid":"","ver":"goods","flex":true},
 {"id":"k32-2","day":32,"start":"21:23","end":"21:27","about":false,"name":"난카이 난바역 → 덴가차야역","memo":"난카이 본선 · 180엔. 다음 21:24·21:38. 유료 특급은 타지 않기","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","tw":0,"a":"南海難波駅","b":"天下茶屋駅","al":[34.6629331,135.5022953],"bl":[34.6371933,135.4967073]},
 {"id":"k32-3","day":32,"start":"21:35","end":"","about":true,"name":"숙소 도착","memo":"짐 싸기","region":"","lat":34.6383269,"lng":135.500314,"done":false,"gq":"大阪市西成区天下茶屋2-4-20","pid":"ChIJixiswZHdAGAR-RolQTkBp3I"},
-{"id":"k33-1","day":33,"start":"11:15","end":"","about":false,"name":"숙소 체크아웃","memo":"체크아웃 시각은 예약에서 확인. 오전에는 일정을 넣지 않음","region":"","lat":34.6383269,"lng":135.500314,"done":false,"gq":"大阪市西成区天下茶屋2-4-20","pid":"ChIJixiswZHdAGAR-RolQTkBp3I"},
+{"id":"g33-1","day":33,"start":"09:00","end":"","about":false,"name":"숙소 출발","memo":"짐은 숙소에 두고 걸어서 이동. 체크아웃이 11시보다 이르면 짐을 맡길 수 있는지 미리 확인","region":"","lat":34.6383269,"lng":135.500314,"done":false,"gq":"大阪市西成区天下茶屋2-4-20","pid":"ChIJixiswZHdAGAR-RolQTkBp3I","ver":"goods"},
+{"id":"g33-2","day":33,"start":"10:00","end":"10:30","about":false,"name":"프리큐어 프리티 스토어","memo":"아베노 큐즈몰 3층. 09:23쯤 도착해 개점 대기. 2일 10~21시(올해 공식 안내), 붐비면 일찍 열 수 있음. 늦어도 10:35에는 나오기","region":"","lat":34.6453267,"lng":135.511683,"done":false,"gq":"プリキュア プリティストア あべのキューズモール","pid":"","ver":"goods"},
+{"id":"g33-3","day":33,"start":"10:53","end":"","about":true,"name":"숙소 도착","memo":"짐 찾기. 11:15에 역으로 출발","region":"","lat":34.6383269,"lng":135.500314,"done":false,"gq":"大阪市西成区天下茶屋2-4-20","pid":"ChIJixiswZHdAGAR-RolQTkBp3I","ver":"goods"},
+{"id":"k33-1","day":33,"start":"11:15","end":"","about":false,"name":"숙소 체크아웃","memo":"체크아웃 시각은 예약에서 확인","region":"","lat":34.6383269,"lng":135.500314,"done":false,"gq":"大阪市西成区天下茶屋2-4-20","pid":"ChIJixiswZHdAGAR-RolQTkBp3I"},
 {"id":"k33-2","day":33,"start":"11:27","end":"12:08","about":false,"name":"덴가차야역 → 간사이공항역","memo":"난카이 공항급행 간사이공항행 · 970엔. 앞 열차 11:12(11:53), 다음 11:42(12:22). 유료 특급은 타지 않기","region":"","lat":null,"lng":null,"done":false,"gq":"","pid":"","kind":"move","mode":"rail","tw":0,"a":"天下茶屋駅","b":"関西空港駅","al":[34.6371933,135.4967073],"bl":[34.4358892,135.243459]},
 {"id":"k33-3","day":33,"start":"12:10","end":"14:50","about":false,"name":"간사이공항 1터미널","memo":"진에어 LJ330, 14:50 출발. 탑승 수속, 보안 검색, 출국 심사. 연휴라 붐빌 수 있음. 인천 2터미널 16:50 도착","region":"","lat":34.4358892,"lng":135.243459,"done":false,"gq":"関西国際空港 第1ターミナル","pid":""}].map(s=>({...s})),KEY='kansai-plan-v1';
 let S=new Map,can=true,day=30,reg='all',map=null,ready=false,sel=null,put=null,edit=null,undo=[],got=true,spot=null;
@@ -476,7 +479,7 @@ $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(FF.map(k=>[k,r
 
 /* 시작: 저장본이 있으면 저장본, 없으면 처음 일정 */
 // 파일에 든 일정이 바뀌면 저장본을 버리고 새 일정으로 시작한다
-try{if(localStorage.getItem('kansai-ver')!=='9118a2475d'){localStorage.removeItem(KEY);localStorage.setItem('kansai-ver','9118a2475d')}const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))S=toMap(v)}catch{}
+try{if(localStorage.getItem('kansai-ver')!=='65ce40db11'){localStorage.removeItem(KEY);localStorage.setItem('kansai-ver','65ce40db11')}const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))S=toMap(v)}catch{}
 if(!S.size)S=toMap(base);
 reg=regs()[0]||'all';draw();status('장소를 누르면 고치거나 핀을 옮길 수 있습니다.');
 const fail=t=>{$('nogl').hidden=false;$('nogl').textContent=t};
