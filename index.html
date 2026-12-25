@@ -75,10 +75,12 @@ label.ck{display:flex;align-items:center;gap:8px}.ck input{width:22px;min-height
 #err{color:var(--redt);font-size:14px;margin:0}
 @media(max-width:819px){
  html,body{height:auto}main{display:block;height:auto}
- #mapbox{position:sticky;top:0;z-index:10;height:46vh;height:46svh;min-height:260px;background:var(--bg);border-bottom:1px solid var(--line)}
- #side{border:0;overflow:visible}li{scroll-margin-top:calc(46svh + 8px)}
+ #mapbox{position:sticky;top:0;z-index:10;height:60vh;height:var(--mh,60svh);min-height:356px;background:var(--bg);border-bottom:1px solid var(--line)}
+ #side{border:0;overflow:visible}li{scroll-margin-top:calc(var(--mh,60svh) + 8px)}
+ #grip{display:grid!important}
  #days{width:100%}#days button{flex:1;padding:0 6px}h1{margin-bottom:6px}
 }
+#grip{display:none;flex:none;place-items:center;height:28px;background:var(--bg);border-top:1px solid var(--line);cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}#grip::before{content:"";width:52px;height:5px;border-radius:3px;background:var(--sub)}#grip:active::before{background:var(--red)}
 #wcs{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #wcs button{position:absolute;transform:translate(-50%,-50%);width:30px;height:24px;min-height:0;padding:0;border:2px solid #fff;border-radius:6px;background:#00796b;color:#fff;font:800 12px/1 system-ui,sans-serif;box-shadow:0 1px 4px #0007;pointer-events:auto;cursor:pointer}
 #wcs .good{background:#c2185b}#wcs .bad{background:#6b7280}#wcs .on{outline:4px solid #ffb300;z-index:2}
@@ -100,6 +102,7 @@ label.ck{display:flex;align-items:center;gap:8px}.ck input{width:22px;min-height
 <div id="hint" hidden><span></span><button id="hx">취소</button></div>
 </div>
 <div id="off" role="status" hidden><span></span><button id="re">다시 시도</button></div>
+<div id="grip" role="slider" tabindex="0" aria-label="지도 높이" aria-orientation="vertical" aria-valuemin="35" aria-valuemax="88" aria-valuenow="60"></div>
 </section>
 <section id="side" aria-label="일정">
 <div id="bar"><button id="add" class="pri">장소 추가</button><button id="addm">이동 추가</button><button id="undo" disabled>되돌리기</button><button id="goo">구글 지도로 보내기</button><button id="copy">텍스트 복사</button><button id="save">파일로 저장</button><button id="load">불러오기</button><button id="reset">처음 일정으로</button><input id="file" type="file" accept=".json,application/json" hidden></div>
@@ -509,6 +512,15 @@ function view(){
 function pick(id,from){const s=S.get(id);if(!s)return;sel=from==='list'&&sel===id?null:id;put=null;if(REG[s.region]&&reg!=='all')reg=s.region;draw();if(sel&&has(s)&&from==='list')center(s);if(sel&&s.kind&&s.al&&s.bl&&map)map.fitBounds([[Math.min(s.al[1],s.bl[1]),Math.min(s.al[0],s.bl[0])],[Math.max(s.al[1],s.bl[1]),Math.max(s.al[0],s.bl[0])]],{padding:55,maxZoom:16,duration:900});if(from==='map')$('li-'+id)?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function setDay(d){day=d;sel=null;put=null;reg=regs()[0]||'all';try{localStorage.setItem('kansai-day',d)}catch{}draw();fit();if(scrollY>300)scrollTo(0,0);$('side').scrollTop=0}
 
+/* 모바일 지도 높이: 손잡이를 끌거나 두 번 누른다. 화면 높이의 %로 저장 */
+{const g=$('grip'),R=document.documentElement;let mh=60,st=null,last=0;
+const put=v=>{mh=Math.min(88,Math.max(35,356/innerHeight*100,v));R.style.setProperty('--mh',mh+'svh');g.setAttribute('aria-valuenow',Math.round(mh))},keep=()=>{try{localStorage.setItem('kansai-mh',mh.toFixed(1))}catch{}};
+try{const v=+localStorage.getItem('kansai-mh');if(v)put(v)}catch{}
+g.onpointerdown=e=>{st={y:e.clientY,h:mh,m:0};try{g.setPointerCapture(e.pointerId)}catch{}};
+g.onpointermove=e=>{if(!st)return;const d=e.clientY-st.y;if(Math.abs(d)>4)st.m=1;if(st.m)put(st.h+d/innerHeight*100)};
+g.onpointerup=e=>{if(!st)return;const m=st.m;st=null;if(m){last=0;return keep()}if(e.timeStamp-last<400){last=0;put(mh>75?60:85);keep()}else last=e.timeStamp};
+g.onpointercancel=()=>{st=null;keep()};
+g.onkeydown=e=>{const d={ArrowDown:5,ArrowUp:-5}[e.key];if(d){e.preventDefault();put(mh+d);keep()}}}
 /* 조작 */
 const setVer=v=>{VR=v;sel=null;put=null;reg=regs().includes(reg)?reg:regs()[0]||'all';pk='';draw();fit()};
 $('ver').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v===VR)return;try{history.replaceState(null,'',b.dataset.v==='goods'?'#goods':location.pathname+location.search)}catch{}setVer(b.dataset.v);toast(b.dataset.v==='goods'?'굿즈 버전입니다':'일반 버전입니다')};
